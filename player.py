@@ -152,4 +152,4 @@ class RandomPlayer(Player):
             ])
 
 
-SelectedPlayer = Player
+SelectedPlayer = RandomPlayer
