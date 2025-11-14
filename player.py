@@ -9,6 +9,8 @@ class Player:
         the resulting board after dropping the piece. The best move is chosen
         by score, with tiebreaks preferring positions closer to the current
         x-center and using fewer rotations.
+        Since we know what the next block will be, we can loop over the possible moves
+        for the next block as well to better inform our choice for the current block.
         """
 
         best_score = -float('inf')
@@ -69,7 +71,7 @@ class Player:
         # Yield chosen actions one by one for smooth visual execution
         print(f"Final chosen actions: {best_actions} (score {best_score})")
         for action in best_actions:
-            time.sleep(0.05)
+            # time.sleep(0.05)
             yield action
 
 
@@ -89,9 +91,9 @@ class Player:
         max_height = self.get_max_height(sandbox)
         holes = self.count_holes(sandbox)
 
-        # Weight height and holes (lower = better)
-        # return -(max_height + 2 * holes)
-        return max_height
+        # height -> higher is better
+        # holes -> fewer is better
+        return max_height - holes
 
     def get_max_height(self, board):
         if not board.cells:
@@ -104,11 +106,11 @@ class Player:
         """
         holes = 0
         for x in range(board.width):
-            filled_seen = False
+            filled = False
             for y in range(board.height):
                 if (x, y) in board.cells:
-                    filled_seen = True
-                elif filled_seen:
+                    filled = True
+                elif filled:
                     holes += 1
         return holes
 
@@ -134,7 +136,7 @@ class RandomPlayer(Player):
 
     def choose_action(self, board):
         self.print_board(board)
-        #time.sleep(0.5)
+        time.sleep(0.5)
         if self.random.random() > 0.97:
             # 3% chance we'll discard or drop a bomb
             return self.random.choice([
@@ -152,4 +154,4 @@ class RandomPlayer(Player):
             ])
 
 
-SelectedPlayer = RandomPlayer
+SelectedPlayer = Player
