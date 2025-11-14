@@ -2,7 +2,8 @@ from board import Direction, Rotation, Action
 from random import Random
 import time
 
-# score with evaluation function: (max_height * 2) - (holes * 3) + (cleared_lines * 1) = 7259
+# score for: (max_height * 1) - (holes * 4) + (cleared_lines * 1) - (bumpiness * 1) = 12288 (11234 on leaderboard)
+# score for: (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) = 18723
 class Player:
     def choose_action(self, board):
         """
@@ -95,7 +96,7 @@ class Player:
 
         # height -> higher is better
         # holes -> fewer is better
-        return (max_height * 1) - (holes * 4) + (cleared_lines * 1) - (bumpiness * 1)
+        return (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1)
 
     def get_max_height(self, board):
         if not board.cells:
