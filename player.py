@@ -2,9 +2,6 @@ from board import Direction, Rotation, Action
 from random import Random
 import time
 
-# best score achieved: 3893
-# score with evaluation function: max_height - holes = 3893
-# score with evaluation function: max_height - holes + (cleared_lines * 5) = 4861
 # score with evaluation function: (max_height * 2) - (holes * 3) + (cleared_lines * 1) = 7259
 class Player:
     def choose_action(self, board):
@@ -94,10 +91,11 @@ class Player:
         max_height = self.get_max_height(sandbox)
         holes = self.count_holes(sandbox)
         cleared_lines = self.lines_cleared(sandbox)
+        bumpiness = self.bumpiness(sandbox)
 
         # height -> higher is better
         # holes -> fewer is better
-        return (max_height * 2) - (holes * 3) + (cleared_lines * 1)
+        return (max_height * 1) - (holes * 4) + (cleared_lines * 1) - (bumpiness * 1)
 
     def get_max_height(self, board):
         if not board.cells:
@@ -118,6 +116,20 @@ class Player:
     def lines_cleared(self, board):
         cleared = getattr(board, "last_removed_lines", 0)
         return cleared
+    
+    def bumpiness(self, board):
+        bumpiness = 0
+        heights = []
+        for x in range(board.width):
+            col_height = 0
+            for y in range(board.height):
+                if (x, y) in board.cells:
+                    col_height = board.height - y
+                    break
+            heights.append(col_height)
+        for i in range(len(heights) - 1):
+            bumpiness += abs(heights[i] - heights[i + 1])
+        return bumpiness
 
 class RandomPlayer(Player):
     def __init__(self, seed=None):
