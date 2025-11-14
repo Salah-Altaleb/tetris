@@ -96,7 +96,7 @@ class Player:
 
         # height -> higher is better
         # holes -> fewer is better
-        return max_height - holes + (cleared_lines * 5)
+        return max_height - holes + (cleared_lines * 10)
 
     def get_max_height(self, board):
         if not board.cells:
