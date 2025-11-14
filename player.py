@@ -2,6 +2,9 @@ from board import Direction, Rotation, Action
 from random import Random
 import time
 
+# best score achieved: 3893
+# score with evaluation function: max_height - holes = 3893
+# score with evaluation function: max_height - holes + (cleared_lines * 5) = 4861
 class Player:
     def choose_action(self, board):
         """
@@ -66,10 +69,10 @@ class Player:
                     actions.append(Direction.Drop)
                     best_actions = actions
 
-                    print(f"New best -> score: {best_score}, rotation: {num_rotations}, shift: {shift}, actions: {best_actions}")
+                    #print(f"New best -> score: {best_score}, rotation: {num_rotations}, shift: {shift}, actions: {best_actions}")
 
         # Yield chosen actions one by one for smooth visual execution
-        print(f"Final chosen actions: {best_actions} (score {best_score})")
+        #print(f"Final chosen actions: {best_actions} (score {best_score})")
         for action in best_actions:
             # time.sleep(0.05)
             yield action
@@ -80,7 +83,6 @@ class Player:
         """
         A simple heuristic:
         Prioritse moves resulting in more lines cleared.
-        Prefer boards with lower height and fewer holes.
         Wider peaks should be prioritized over narrow spikes.
         Prioritse clearing multiple lines at once.
         If lower score is better, we can use the bomb and discard by checking
@@ -90,10 +92,11 @@ class Player:
         """
         max_height = self.get_max_height(sandbox)
         holes = self.count_holes(sandbox)
+        cleared_lines = self.lines_cleared(sandbox)
 
         # height -> higher is better
         # holes -> fewer is better
-        return max_height - holes
+        return max_height - holes + (cleared_lines * 5)
 
     def get_max_height(self, board):
         if not board.cells:
@@ -101,9 +104,6 @@ class Player:
         return min(y for (_, y) in board.cells)
 
     def count_holes(self, board):
-        """
-        Count empty cells below filled cells in each column.
-        """
         holes = 0
         for x in range(board.width):
             filled = False
@@ -114,7 +114,9 @@ class Player:
                     holes += 1
         return holes
 
-
+    def lines_cleared(self, board):
+        cleared = getattr(board, "last_removed_lines", 0)
+        return cleared
 
 class RandomPlayer(Player):
     def __init__(self, seed=None):

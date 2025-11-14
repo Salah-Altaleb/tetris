@@ -339,6 +339,7 @@ class Board(Bitmap):
         self.lock = Lock()
         self.bombs_remaining = bombs_remaining
         self.discards_remaining = discards_remaining
+        self.last_removed_lines = 0
 
     def __str__(self):
         s = ("--------")
@@ -389,6 +390,7 @@ class Board(Bitmap):
                 removed += 1
             line -= 1
 
+        self.last_removed_lines = removed
         return scores[removed]
 
     def explode(self, pos):
