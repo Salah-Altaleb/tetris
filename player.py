@@ -3,7 +3,6 @@ from random import Random
 import time
 
 # score for: - (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 3) = 18608 (19169 on leaderboard)
-# score for: - (max_height * 6) - (holes * 28) + (cleared_lines * 2) - (bumpiness * 2) - (average_height * 3) = 20820
 class Player:
     def choose_action(self, board):
         """
@@ -102,7 +101,7 @@ class Player:
         # bumpiness → lower is better
         # average_height → lower is better
         # lines_cleared → more is better
-        score = - (max_height * 6) - (holes * 28) + (cleared_lines * 2) - (bumpiness * 2) - (average_height * 3)
+        score = - (max_height * 1) - (holes * 45) + (cleared_lines * 13) - (bumpiness * 3) - (average_height * 2)
         return score
 
     def count_holes(self, board):
