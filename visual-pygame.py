@@ -159,7 +159,9 @@ def check_stop():
 
 def run():
     board = Board(BOARD_WIDTH, BOARD_HEIGHT)
+    seed = 12345
     adversary = RandomAdversary(DEFAULT_SEED, BLOCK_LIMIT)
+    #adversary = RandomAdversary(seed, BLOCK_LIMIT)
 
     args = parser.parse_args()
     if args.manual:
@@ -190,7 +192,7 @@ def run():
             if not args.manual:
                 check_stop()
 
-                clock.tick(FRAMES_PER_SECOND)
+                clock.tick(1000)
 
         print("Score=", board.score)
         print("Press ESC in game window to exit")

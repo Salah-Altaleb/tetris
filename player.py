@@ -2,17 +2,12 @@ from board import Direction, Rotation, Action
 from random import Random
 import time
 
-# score for: (max_height * 1) - (holes * 4) + (cleared_lines * 1) - (bumpiness * 1) = 12288 (11234 on leaderboard)
-# score for: (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) = 18723
+# score for: (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) = 18723 (15521 on leaderboard)
 class Player:
     def choose_action(self, board):
         """
-        For each rotation (0..3), compute valid horizontal shifts and evaluate
-        the resulting board after dropping the piece. The best move is chosen
-        by score, with tiebreaks preferring positions closer to the current
-        x-center and using fewer rotations.
-        Since we know what the next block will be, we can loop over the possible moves
-        for the next block as well to better inform our choice for the current block.
+        Loop over next block placements and find optimal combined
+        score.
         """
 
         best_score = -float('inf')
@@ -81,27 +76,23 @@ class Player:
     def evaluate_board(self, sandbox):
         """
         A simple heuristic:
-        Prioritse moves resulting in more lines cleared.
-        Wider peaks should be prioritized over narrow spikes.
         Prioritse clearing multiple lines at once.
         If lower score is better, we can use the bomb and discard by checking
         if the score resulting from those actions is better than the best normal move. 
 
-        Return a score that combines all factors with appropriate weights.
+        Adjust weights using random search.
         """
         max_height = self.get_max_height(sandbox)
         holes = self.count_holes(sandbox)
         cleared_lines = self.lines_cleared(sandbox)
         bumpiness = self.bumpiness(sandbox)
+        average_height = self.average_height(sandbox)
 
-        # height -> higher is better
-        # holes -> fewer is better
-        return (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1)
-
-    def get_max_height(self, board):
-        if not board.cells:
-            return 0
-        return min(y for (_, y) in board.cells)
+        # Larger heights → worse
+        # More holes → worse
+        # More bumpiness → worse
+        # More cleared lines → better
+        return - (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 3)
 
     def count_holes(self, board):
         holes = 0
@@ -120,6 +111,12 @@ class Player:
     
     def bumpiness(self, board):
         bumpiness = 0
+        heights = self.column_heights(board)
+        for i in range(len(heights) - 1):
+            bumpiness += abs(heights[i] - heights[i + 1])
+        return bumpiness
+
+    def column_heights(self, board):
         heights = []
         for x in range(board.width):
             col_height = 0
@@ -128,9 +125,15 @@ class Player:
                     col_height = board.height - y
                     break
             heights.append(col_height)
-        for i in range(len(heights) - 1):
-            bumpiness += abs(heights[i] - heights[i + 1])
-        return bumpiness
+        return heights
+
+    def average_height(self, board):
+        heights = self.column_heights(board)
+        return sum(heights) / len(heights)
+
+    def get_max_height(self, board):
+        heights = self.column_heights(board)
+        return max(heights)
 
 class RandomPlayer(Player):
     def __init__(self, seed=None):
