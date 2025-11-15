@@ -3,16 +3,45 @@ from random import Random
 import time
 
 # score for: - (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 3) = 18608 (19169 on leaderboard)
+# score for: - (max_height * 6) - (holes * 28) + (cleared_lines * 2) - (bumpiness * 2) - (average_height * 3) = 20820
 class Player:
     def choose_action(self, board):
         """
-        Loop over next block placements and find optimal combined
-        score.
+        Two-step lookahead: choose S1 that maximizes combined score of S1 + best S2.
         """
-
         best_score = -float('inf')
-        best_tiebreak = None
         best_actions = [Direction.Drop]
+
+        # Loop over all possible moves for current piece (S1)
+        for score_s1, actions_s1, board_s1 in self.possible_moves(board):
+            # If there is no next piece, fallback to 1-step
+            if board_s1.next is None:
+                combined_score = score_s1
+            else:
+                # Look at all possible moves for next piece (S2)
+                best_score_s2 = -float('inf')
+                for score_s2, _, _ in self.possible_moves(board_s1):
+                    if score_s2 > best_score_s2:
+                        best_score_s2 = score_s2
+
+                combined_score = score_s1 + best_score_s2
+
+            # Update if this S1 + best S2 combo is better
+            if combined_score > best_score:
+                best_score = combined_score
+                best_actions = actions_s1
+
+        # Yield actions for visual execution
+        for action in best_actions:
+            yield action
+
+
+    def possible_moves(self, board):
+        """
+        Generate all possible moves for the current falling piece.
+        Returns a list of tuples: (score, actions, resulting_board)
+        """
+        moves = []
 
         for num_rotations in range(4):
             # Clone board and apply rotation
@@ -20,58 +49,38 @@ class Player:
             for _ in range(num_rotations):
                 rot_sandbox.falling.rotate(Rotation.Clockwise, rot_sandbox)
 
-            # Determine valid horizontal shift range for this rotated block
+            # Determine valid horizontal shift range
             left_x = rot_sandbox.falling.left
             right_x = rot_sandbox.falling.right
             min_shift = -left_x
             max_shift = board.width - 1 - right_x
 
-            # Try all valid horizontal shifts
             for shift in range(min_shift, max_shift + 1):
                 sandbox = board.clone()
-
-                # Apply the same number of rotations to match orientation
+                # Apply rotations
                 for _ in range(num_rotations):
                     sandbox.falling.rotate(Rotation.Clockwise, sandbox)
-
                 # Apply horizontal shift
                 if shift < 0:
                     sandbox.falling.move(Direction.Left, sandbox, abs(shift))
                 elif shift > 0:
                     sandbox.falling.move(Direction.Right, sandbox, shift)
-
                 # Drop the piece
                 sandbox.move(Direction.Drop)
 
-                # Evaluate board
                 score = self.evaluate_board(sandbox)
 
-                # Tiebreak: prefer smaller horizontal shift, then fewer rotations
-                tiebreak = (abs(shift), num_rotations)
+                # Build actions: rotate, shift, drop
+                actions = [Rotation.Clockwise] * num_rotations
+                if shift < 0:
+                    actions += [Direction.Left] * abs(shift)
+                elif shift > 0:
+                    actions += [Direction.Right] * shift
+                actions.append(Direction.Drop)
 
-                if score > best_score or (score == best_score and (best_tiebreak is None or tiebreak < best_tiebreak)):
-                    best_score = score
-                    best_tiebreak = tiebreak
+                moves.append((score, actions, sandbox))
 
-                    # Build actions: rotate, then shift, then drop
-                    actions = []
-                    actions += [Rotation.Clockwise] * num_rotations
-                    if shift < 0:
-                        actions += [Direction.Left] * abs(shift)
-                    elif shift > 0:
-                        actions += [Direction.Right] * shift
-                    actions.append(Direction.Drop)
-                    best_actions = actions
-
-                    #print(f"New best -> score: {best_score}, rotation: {num_rotations}, shift: {shift}, actions: {best_actions}")
-
-        # Yield chosen actions one by one for smooth visual execution
-        #print(f"Final chosen actions: {best_actions} (score {best_score})")
-        for action in best_actions:
-            # time.sleep(0.05)
-            yield action
-
-
+        return moves
 
     def evaluate_board(self, sandbox):
         """
@@ -93,7 +102,7 @@ class Player:
         # bumpiness → lower is better
         # average_height → lower is better
         # lines_cleared → more is better
-        score = - (max_height * 2) - (holes * 42) + (cleared_lines * 12) - (bumpiness * 2) - (average_height * 4)
+        score = - (max_height * 6) - (holes * 28) + (cleared_lines * 2) - (bumpiness * 2) - (average_height * 3)
         return score
 
     def count_holes(self, board):
