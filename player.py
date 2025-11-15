@@ -2,7 +2,7 @@ from board import Direction, Rotation, Action
 from random import Random
 import time
 
-# score for: (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) = 18723 (15521 on leaderboard)
+# score for: - (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 3) = 18608 (19169 on leaderboard)
 class Player:
     def choose_action(self, board):
         """
@@ -88,11 +88,13 @@ class Player:
         bumpiness = self.bumpiness(sandbox)
         average_height = self.average_height(sandbox)
 
-        # Larger heights → worse
-        # More holes → worse
-        # More bumpiness → worse
-        # More cleared lines → better
-        return - (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 3)
+        # max_height → lower is better
+        # holes → fewer is better
+        # bumpiness → lower is better
+        # average_height → lower is better
+        # lines_cleared → more is better
+        score = - (max_height * 4) - (holes * 48) + (cleared_lines * 2) - (bumpiness * 2) - (average_height * 3)
+        return score
 
     def count_holes(self, board):
         holes = 0
