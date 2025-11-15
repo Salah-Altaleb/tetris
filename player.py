@@ -101,7 +101,7 @@ class Player:
         # bumpiness → lower is better
         # average_height → lower is better
         # lines_cleared → more is better
-        score = - (max_height * 1) - (holes * 42) + (cleared_lines * 10) - (bumpiness * 5) - (average_height * 7)
+        score = - (max_height * 1) - (holes * 42) + (cleared_lines * 10) - (bumpiness * 2) - (average_height * 2)
         return score
 
     def count_holes(self, board):
