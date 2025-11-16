@@ -14,22 +14,33 @@ class Player:
 
         # Loop over all possible moves for current piece (S1)
         for score_s1, actions_s1, board_s1 in self.possible_moves(board):
+            #print("Evaluating S1 with score:", score_s1)
+            #print("Actions for S1:", actions_s1)
             # If there is no next piece, fallback to 1-step
-            if board_s1.next is None:
+            if board_s1.place_next_block is None:
+                #print("No next piece, using S1 score only")
                 combined_score = score_s1
             else:
                 # Look at all possible moves for next piece (S2)
+                #print("Evaluating possible S2 moves...")
                 best_score_s2 = -float('inf')
-                for score_s2, _, _ in self.possible_moves(board_s1):
+                s2_moves = self.possible_moves(board_s1)
+                s2_moves.sort(key=lambda m: m[0], reverse=True)
+                best2 = max(1, len(s2_moves) // 4)
+                for score_s2, _, _ in s2_moves[:best2]:
+                    #print("S1 score:", score_s1, "S2 score:", score_s2)
                     if score_s2 > best_score_s2:
                         best_score_s2 = score_s2
-
+                #print("Best S2 score for this S1:", best_score_s2)
                 combined_score = score_s1 + best_score_s2
+                #print("Combined S1 + best S2 score:", combined_score)
 
             # Update if this S1 + best S2 combo is better
             if combined_score > best_score:
                 best_score = combined_score
                 best_actions = actions_s1
+            #print("Chosen actions for this turn:", best_actions)
+            #print("Selected best score:", best_score)
 
         # Yield actions for visual execution
         for action in best_actions:
@@ -43,7 +54,17 @@ class Player:
         """
         moves = []
 
-        for num_rotations in range(4):
+        shape = board.falling.shape
+
+        if shape == "O":
+            rotation_limit = 1
+        elif shape in ("I", "S", "Z"):
+            rotation_limit = 2
+        else:
+            rotation_limit = 4
+
+
+        for num_rotations in range(rotation_limit):
             # Clone board and apply rotation
             rot_sandbox = board.clone()
             for _ in range(num_rotations):
