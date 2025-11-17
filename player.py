@@ -1,4 +1,4 @@
-from board import Direction, Rotation, Action
+from board import Direction, Rotation, Action, Shape
 from random import Random
 import time
 
@@ -6,43 +6,21 @@ import time
 # score for: - (max_height * 1) - (holes * 42) + (cleared_lines * 10) - (bumpiness * 2) - (average_height * 2) = 18657
 class Player:
     def choose_action(self, board):
-        """
-        Two-step lookahead: choose S1 that maximizes combined score of S1 + best S2.
-        """
         best_score = -float('inf')
         best_actions = [Direction.Drop]
 
-        # Loop over all possible moves for current piece (S1)
         for score_s1, actions_s1, board_s1 in self.possible_moves(board):
-            #print("Evaluating S1 with score:", score_s1)
-            #print("Actions for S1:", actions_s1)
-            # If there is no next piece, fallback to 1-step
-            if board_s1.place_next_block is None:
-                #print("No next piece, using S1 score only")
+            if board_s1.falling is None:
                 combined_score = score_s1
             else:
-                # Look at all possible moves for next piece (S2)
-                #print("Evaluating possible S2 moves...")
-                best_score_s2 = -float('inf')
                 s2_moves = self.possible_moves(board_s1)
-                s2_moves.sort(key=lambda m: m[0], reverse=True)
-                best2 = max(1, len(s2_moves) // 4)
-                for score_s2, _, _ in s2_moves[:best2]:
-                    #print("S1 score:", score_s1, "S2 score:", score_s2)
-                    if score_s2 > best_score_s2:
-                        best_score_s2 = score_s2
-                #print("Best S2 score for this S1:", best_score_s2)
+                best_score_s2 = max(move[0] for move in s2_moves)
                 combined_score = score_s1 + best_score_s2
-                #print("Combined S1 + best S2 score:", combined_score)
 
-            # Update if this S1 + best S2 combo is better
             if combined_score > best_score:
                 best_score = combined_score
                 best_actions = actions_s1
-            #print("Chosen actions for this turn:", best_actions)
-            #print("Selected best score:", best_score)
 
-        # Yield actions for visual execution
         for action in best_actions:
             yield action
 
@@ -56,17 +34,16 @@ class Player:
 
         shape = board.falling.shape
 
-        if shape == "O":
+        if shape == Shape.O:
             rotation_limit = 1
-        elif shape in ("I", "S", "Z"):
+        elif shape in (Shape.I, Shape.S, Shape.Z):
             rotation_limit = 2
         else:
             rotation_limit = 4
 
-
         for num_rotations in range(rotation_limit):
             # Clone board and apply rotation
-            rot_sandbox = board.clone()
+            rot_sandbox = board.fast_clone()
             for _ in range(num_rotations):
                 rot_sandbox.falling.rotate(Rotation.Clockwise, rot_sandbox)
 
@@ -77,7 +54,7 @@ class Player:
             max_shift = board.width - 1 - right_x
 
             for shift in range(min_shift, max_shift + 1):
-                sandbox = board.clone()
+                sandbox = board.fast_clone()
                 # Apply rotations
                 for _ in range(num_rotations):
                     sandbox.falling.rotate(Rotation.Clockwise, sandbox)
@@ -123,7 +100,7 @@ class Player:
         # bumpiness → lower is better
         # average_height → lower is better
         # lines_cleared → more is better
-        score = - (max_height * 6) - (holes * 40) + (cleared_lines * 3) - (bumpiness * 3) - (average_height * 10)
+        score = - (max_height * 7) - (holes * 42) + (cleared_lines * 20) - (bumpiness * 6) - (average_height * 3)
         return score
 
     def count_holes(self, board):
