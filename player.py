@@ -3,7 +3,8 @@ from random import Random
 import time
 
 # score for: - (max_height * 1) - (holes * 8) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 3) = 18608 (19169 on leaderboard)
-# score for: - (max_height * 1) - (holes * 42) + (cleared_lines * 10) - (bumpiness * 2) - (average_height * 2) = 18657
+# score for: - (max_height * 3) - (holes * 20) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 1) => might be best weights for 2 step lookup
+# score for: - (max_height * 3) - (holes * 25) + (cleared_lines * 2) - (bumpiness * 1) + (average_height * 3) = 27005 for seed 342
 class Player:
     def choose_action(self, board):
         best_score = -float('inf')
@@ -101,7 +102,7 @@ class Player:
         # bumpiness → lower is better
         # average_height → lower is better
         # lines_cleared → more is better
-        score = - (max_height * 3) - (holes * 20) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 1)
+        score = - (max_height * 3) - (holes * 20) + (cleared_lines * 2) - (bumpiness * 1) + (average_height * 3)
         return score
 
     def count_holes(self, board):
@@ -144,43 +145,6 @@ class Player:
     def get_max_height(self, board):
         heights = self.column_heights(board)
         return max(heights)
-
-class RandomPlayer(Player):
-    def __init__(self, seed=None):
-        self.random = Random(seed)
-
-    def print_board(self, board):
-        print("--------")
-        for y in range(board.height):
-            s = ""
-            for x in range(board.width):
-                if (x,y) in board.cells:
-                    s += "#"
-                else:
-                    s += "."
-            print(s, y)
-                
-
-            
-
-    def choose_action(self, board):
-        self.print_board(board)
-        time.sleep(0.5)
-        if self.random.random() > 0.97:
-            # 3% chance we'll discard or drop a bomb
-            return self.random.choice([
-                Action.Discard,
-                Action.Bomb,
-            ])
-        else:
-            # 97% chance we'll make a normal move
-            return self.random.choice([
-                Direction.Left,
-                Direction.Right,
-                Direction.Down,
-                Rotation.Anticlockwise,
-                Rotation.Clockwise,
-            ])
 
 
 SelectedPlayer = Player
