@@ -15,7 +15,8 @@ class Player:
             else:
                 s2_moves = self.possible_moves(board_s1)
                 best_score_s2 = max(move[0] for move in s2_moves)
-                combined_score = score_s1 + best_score_s2
+                #combined_score = score_s1 + best_score_s2
+                combined_score = best_score_s2
 
             if combined_score > best_score:
                 best_score = combined_score
@@ -100,7 +101,7 @@ class Player:
         # bumpiness → lower is better
         # average_height → lower is better
         # lines_cleared → more is better
-        score = - (max_height * 7) - (holes * 42) + (cleared_lines * 20) - (bumpiness * 6) - (average_height * 3)
+        score = - (max_height * 3) - (holes * 20) + (cleared_lines * 2) - (bumpiness * 1) - (average_height * 1)
         return score
 
     def count_holes(self, board):
