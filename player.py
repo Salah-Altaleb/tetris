@@ -45,7 +45,7 @@ class Player:
 
         for num_rotations in range(rotation_limit):
             # Clone board and apply rotation
-            rot_sandbox = board.fast_clone()
+            rot_sandbox = board.clone()
             for _ in range(num_rotations):
                 rot_sandbox.falling.rotate(Rotation.Clockwise, rot_sandbox)
 
@@ -56,7 +56,7 @@ class Player:
             max_shift = board.width - 1 - right_x
 
             for shift in range(min_shift, max_shift + 1):
-                sandbox = board.fast_clone()
+                sandbox = board.clone()
                 # Apply rotations
                 for _ in range(num_rotations):
                     sandbox.falling.rotate(Rotation.Clockwise, sandbox)
